@@ -1,0 +1,461 @@
+# pandas notes
+
+# Table of Contents
+
+- [DataFrames and Series](#dataframesandseries)
+
+    - [Basics](#Basics)
+
+        - [Column names]()
+
+    - [DataFrame subsetting]()
+    - [DataFrame filtering]()
+    - [Combine DataFrames]()
+    - [Add an empty column]()
+    - [Drop a column in a DataFrame]()
+    - [Rename a column in a DataFrame]()
+    - [Selecting Rows that contain NaN or None (in Object]()
+    - [Using iloc]()
+    - [Using loc]()
+    - [Replace]()
+
+        - [Replace with regex]()
+        - [Replace using loc]()
+
+    - [Import/export]()
+
+        - [DataFrame.to_csv()]()
+        - [Options for outputting CSV to table]()
+
+- [Parsing strings]()
+- [Performance](#Performance)
+    
+    - [dask](#dask)
+    - [pandas and large data sets]()
+
+- [function cleanData()]()
+- [Dummy-coding data]()
+- [With scikit-learn]()
+- [Cheat Sheet]()
+
+# DataFrames and Series
+
+- indexing: [http://pandas.pydata.org/pandas-docs/stable/indexing.htm][29]
+- good examples: [https://github.com/CSSIP-AIR/Big-Data-Workbooks/blob/master/07.%20Machine%20Learning/Machine%20Learning.ipynb][30]
+- find unique values in a column:
+
+        #List unique values in the df[ 'name' ] column
+        df.name.unique()
+
+## Basics
+
+### Column names
+
+- Get list of column names
+
+        my_list = df.columns.values.tolist()
+
+## DataFrame subsetting
+
+- retrieve rows X through Y of a data frame - use `.iloc[]` and slice notation (0-indexed, start is included, end is excluded):
+
+    - for example, retrieve rows 1 through 5000 of temp_df into test_df:
+
+            test_df = temp_df.iloc[ 0 : 5000 ]
+
+
+## DataFrame filtering
+
+- To find rows in a DataFrame where a certain column = a certain value:
+
+        temp_df = csv_df[ csv_df[ "column_name" ] == "column_value" ]
+
+- To filter using a regular expression:
+
+        temp_df = csv_df[ csv_df[ "column_name" ].str.contains( r"<regex>" ) == True ]
+
+    - example - find all rows with a date string patterned on "MMM-YY" ("May-01"):
+
+            temp_df = csv_df[ csv_df[ "ici_start_date" ].str.contains( r"^[a-z,A-Z]+-\d+$" ) == True ]
+
+- use "ampersand" to join conditions, not "and".
+
+    - This works:
+
+            person_df_lookup = person_df_IN[ ( person_df_IN[ column_name_person_id_1 ] > 0 ) & ( person_df_IN[ column_name_person_id_2 ] > 0 ) ]
+
+    - this does not:
+
+            person_df_lookup = person_df_IN[ ( person_df_IN[ column_name_person_id_1 ] > 0 ) and ( person_df_IN[ column_name_person_id_2 ] > 0 ) ]
+
+    - [http://stackoverflow.com/questions/11869910/pandas-filter-rows-of-dataframe-with-operator-chaining#11872393](http://stackoverflow.com/questions/11869910/pandas-filter-rows-of-dataframe-with-operator-chaining#11872393)
+
+- just get specific columns:
+
+    - Pass the "[]" operator a list of column names.  So, to retrieve just columns "A", "B", and "C" from DataFrame example_df:
+
+            temp_df = example_df[ [ "A", "B", "C", ] ]
+
+- Get a single column:
+
+    - include column name in "[]" operator.  So, to retrieve the values for column "A" from DataFrame example_df:
+
+            column_values = example_df[ "A" ]
+
+- More information:
+
+    - [http://pandas.pydata.org/pandas-docs/stable/indexing.html][29]
+    - [http://pandas.pydata.org/pandas-docs/stable/generated/pandas.DataFrame.html][32]
+
+## Combine DataFrames
+
+- use append() to tack rows onto the end of an existing DataFrame:
+
+        df.append(df2, ignore_index=True)
+
+    - Keeps all columns present in either data frame.
+
+    - [https://pandas.pydata.org/pandas-docs/stable/generated/pandas.DataFrame.append.html][33]
+
+- OR concat():
+
+        df_merged = pandas.concat( [ df1, df2 ], ignore_index = True )
+
+    - [https://pandas.pydata.org/pandas-docs/stable/generated/pandas.concat.html][34]
+
+- more ways to merge and combine: [http://pandas.pydata.org/pandas-docs/stable/merging.html][35]
+
+## Add an empty column
+
+To add an empty column, inside square brackets, reference a column name that doesn't already exist and set it to a value:
+
+    df[ "<column_name>" ] = ""
+    df[ "<column_name>" ] = np.nan
+    # ... etc.
+
+## Drop a column in a DataFrame**
+
+- The best way to do this in pandas is to use drop:
+
+        df = df.drop( 'column_name', 1 )
+
+- where 1 is the axis number (0 for rows and 1 for columns.)
+- To delete the column without having to reassign df you can do:
+
+        df.drop( 'column_name', axis = 1, inplace = True )
+
+- Finally, to drop by column number instead of by column label, try this to delete, e.g. the 1st, 2nd and 4th columns:
+
+        df.drop( df.columns[ [ 0, 1, 3 ] ], axis = 1 )  # df.columns is zero-based pd.Index
+
+- from: [http://stackoverflow.com/questions/13411544/delete-column-from-pandas-dataframe#13485766][36]
+
+## Rename a column in a DataFrame
+
+- Use the rename function and refer the columns to be renamed. Not all the columns have to be renamed:
+
+        df = df.rename( columns = { 'oldName1': 'newName1', 'oldName2': 'newName2' } )
+        # OR
+        df.rename( columns = { 'oldName1' : 'newName1', 'oldName2': 'newName2' }, inplace = True )
+
+- [http://pandas.pydata.org/pandas-docs/stable/generated/pandas.DataFrame.rename.html][37]
+
+- from [http://stackoverflow.com/questions/11346283/renaming-columns-in-pandas#11354850][38]
+
+## Selecting Rows that contain NaN or None (in Object dtype)
+
+    # convert any None to "-1".
+    compare_values_1.fillna( "-1" )
+    compare_values_1[ compare_values_1.isnull() ] = "-1"
+
+## Using iloc
+
+- iloc[] lets you filter a DataFrame or Series on values in the structure's index.  You can ask for a particular row by passing an index value.
+- use square brackets, not parentheses, to hold arguments to iloc (example of passing an index).
+
+    - Yes:
+
+            user_id = reliability_names_df_IN[ column_name ].iloc[ 0 ]
+
+    - No:
+
+            user_id = reliability_names_df_IN[ column_name ].iloc( 0 )
+
+## Using loc
+
+- loc[] lets you filter rows in a DataFrame or Series on values within the structure.  It accepts two arguments:
+
+    - specification of which row(s) you want to target.  This could be a list of indexes, a Python slice statement, or it could be a conditional statement like you'd pass to an if statement.
+    - specification of which column(s) within matching rows you want to target.  This could be a list of column names, or it could be a conditional statement like you'd pass to an if statement (though I'm honestly not sure how a filter here would work).
+
+- Use ".notnull()" to find just rows where a given column is not null:
+
+        df.loc[ df[ "column_name" ].notnull() ]
+
+- Just columns 1, 2, and 3 where a given column is not null:
+
+        df.loc[ df[ "column_name" ].notnull(), [ "column1", "column2", "column3" ] ]
+
+- Use ".isnull()" to find rows where a column's value is null:
+
+        df.loc[ df[ "column_name" ].isnull() ]
+
+- example column "code_value", using results of .loc[] to update value of that column:
+
+        df.loc[ df[ "code_value" ].astype( int ) <= 0, [ "code_value" ] ] = "new_value"
+
+    - converts column code_value to int
+
+            df[ "code_value" ].astype( int )
+
+    - filters rows to only those where the value is <= 0:
+
+            df[ "code_value" ].astype( int ) <= 0
+
+    - after a comma, specify the columns you want to interact with in rows that fit your filter criteria (just "code_value", same column we are filtering on):
+
+            df[ "code_value" ].astype( int ) <= 0, [ "code_value" ]
+
+    - pass this all to .loc[] so it will do all the filtering of rows and targeting of columns:
+
+            df.loc[ df[ "code_value" ].astype( int ) <= 0, [ "code_value" ] ]
+
+    - then, assign "new_value" to the result of the `.loc[]` (the column "code_value" in each matching row):
+
+            df.loc[ df[ "code_value" ].astype( int ) <= 0, [ "code_value" ] ] = "new_value"
+
+- another example of assigning a value to the filtering that loc lets you do:
+
+        cleaned_data_frame.loc[ cleaned_data_frame[ "org_dept" ] == "ANESTHESIOLOGY", [ 'org_dept' ] ] = "MEDICINE"
+
+- add a column:
+
+        df.loc[ :, "column_name" ] = column_values
+
+- pandas doc: [http://pandas.pydata.org/pandas-docs/stable/indexing.html#selection-by-label][39]
+
+## Replace
+
+    # replace all rows with "nan" with ""
+    df[ column_name ].replace( to_replace = "nan", value = "", inplace = True )
+
+## Replace with regex
+
+    # For all values that start with "b'" and end with "'", strip
+    #     that stuff off.
+    df[ column_name ].replace( to_replace = r"^b'(.*)'$", value = r"\1", regex = True, inline = True )
+
+## Replace using loc
+
+- assigning a value to the filtering that loc lets you do:
+
+        cleaned_data_frame.loc[ cleaned_data_frame[ \"org_dept\" ] == \"ANESTHESIOLOGY\", [ \'org_dept\' ] ] = \"MEDICINE\"
+
+- See "Using loc" above for more details. 
+
+## Import/export
+
+### DataFrame.to_csv()
+
+    df.to_csv( file_path, index = False, encoding = \"utf-8\")
+
+- from: [http://pandas.pydata.org/pandas-docs/stable/generated/pandas.DataFrame.to_csv.html][40]
+
+### Options for outputting CSV to table
+
+Use psycopg2 copy_from:
+
+    import io
+
+    sqlalchemy_conn = sqlalchemy_engine.raw_connection()
+    sqlalchemy_cursor = sqlalchemy_conn.cursor()
+
+    # make string buffer
+    df_buf = io.StringIO()
+
+    # store data frame there as CSV
+    resdf.to_csv( df_buf )
+
+    # reset buffer to the beginning
+    df_buf.seek( 0 )
+
+    # write to table.
+    sqlalchemy_cursor.copy_from( df_buf, table_name, sep = "," )
+    sqlalchemy_conn.commit()  
+
+Create INSERTS:
+
+    # df is the dataframe
+    if len(resdf) > 0:
+    
+        df_columns = list( resdf )
+    
+        # create (col1,col2,\...)
+        columns = ",".join(df_columns)
+    
+        # create VALUES( '%s', '%s', ... ) one '%s' per column
+        values = "VALUES( {} )".format( ",".join( [ "%s" for _ in df_columns ] ) )
+    
+        # create INSERT INTO table ( columns ) VALUES( '%s', ... )
+        insert_stmt = "INSERT INTO {} ({}) {}".format( table_name, columns, values )
+    
+        print( "INSERT statement: " + insert_stmt )
+    
+        sqlalchemy_conn = sqlalchemy_engine.raw_connection()
+        sqlalchemy_cursor = sqlalchemy_conn.cursor()
+        psycopg2.extras.execute_batch( sqlalchemy_cursor, insert_stmt, resdf.values )
+        sqlalchemy_conn.commit()
+        sqlalchemy_cursor.close()
+    
+    #-- END check if anything in data frame --#
+
+# Parsing strings
+
+- How to do left(), right(), and mid() in pandas:
+
+    - left()-most 2 characters: `df[ 'column_name' ].str[ : 2 ]`
+    - right()-most 4 characters: `df[ 'column_name' ].str[ -4 : ]`
+    - mid() 2 and 3: `df[ 'column_name' ].str[ 2 : 4 ]`
+    - [http://stackoverflow.com/questions/20970279/how-to-do-a-left-right-and-mid-of-a-string-in-a-pandas-dataframe#20970328][41]
+
+- to split a date string (MMDDYYYY) out into separate date part columns:
+
+    - If column is an integer, convert it to string:
+
+            temp_series = df[ "<column_name>" ].apply( str )
+            # OR slower...
+            temp_series = df[ "<column_name>" ].astype( str )
+
+    - zero-pad to 8 digits:
+
+            temp_series = temp_series.str.zfill( 8 )
+
+    - parse out date parts:
+
+        - month - left()-most 2 characters: df[ \'column_name\' ].str[ : 2 ]
+        - day - mid() 2 and 3: df[ \'column_name\' ].str[ 2 : 4 ]
+        - year - right()-most 4 characters: df[ \'column_name\' ].str[ -4 : ]
+
+# Performance
+
+- Process large datasets without running out of memory: [https://pythonspeed.com/memory/][26]
+
+## dask
+
+- alternative to pandas that is not so dependent on memory.
+- Links:
+
+    - [https://dask.pydata.org/en/latest/][27]
+    - [http://pythondata.com/dask-large-csv-python/][28]
+
+## pandas and large data sets
+
+- Wes McKinney - pandas creator:
+
+    - Pandas and apache arrow: [http://wesmckinney.com/blog/pandas-and-apache-arrow/][42]
+    - overview of issues with pandas from its creator: [http://wesmckinney.com/blog/apache-arrow-pandas-internals/][43]
+    - using pandas with big data from its creator: [https://www.dataquest.io/blog/pandas-big-data/][44]
+    - apache arrow:
+
+        - [http://wesmckinney.com/blog/arrow-columnar-abadi/][45]
+        - [http://wesmckinney.com/blog/apache-arrow-pandas-internals/][43]
+
+- Dataquest:
+
+    - [https://www.dataquest.io/m/163/optimizing-dataframe-memory-footprint][46]
+    - [https://www.dataquest.io/blog/pandas-big-data/][44]
+    - [https://www.dataquest.io/blog/regular-expressions-data-scientists/][47]
+
+- a few basic pandas memory hints: [https://stackoverflow.com/questions/31886939/reduce-memory-usage-pandas#31888262][48]
+- Not sure how potentially good this is: [http://www.hilpisch.com/YH_In_Memory_Analytics_with_pandas.html/][49]
+- basic tips, including dictionaries over functions for recoding and categorical variables: [https://michaelinkles.wordpress.com/2016/04/17/reducing-memory-usage-in-pandas/][50]
+- big data with pandas and sqlite: [https://plot.ly/python/big-data-analytics-with-pandas-and-sqlite/][51]
+
+# function cleanData()
+
+    def cleanData( data_frame_IN, column_name_IN, filter_value_IN ):
+    
+        """
+        Parameters
+        ----------
+        - data_frame_IN : A pandas DataFrame
+        - column_name_IN : Name of the column on the dataframe
+        - filter_value_IN : The value that causes rows to be filtered out of data_frame_IN
+               if it is present in the column named column_name_IN.
+    
+        Returns
+        -------
+        - cleaned_data_OUT : A Pandas DataFrame containing only rows that did not have the
+                    specified value in the specified column
+        """
+
+        # return reference
+        cleaned_data_OUT = None
+
+        # check to make sure that column name is in data frame's list of column names.
+        if( column_name_IN not in list( data_frame_IN.columns.values ) ):
+    
+            print( "ERROR : Column you specified not present in the dataframe" )
+            clean_data_OUT = None
+    
+        #-- END check to see if column is in data frame's list of column names. --#
+
+        if filter_value_IN.upper() == "NULL":
+
+            # keep rows where column passed is not NULL.
+            cleaned_data_OUT = data_frame_IN[ pandas.notnull( data_frame_IN[ column_name_IN ] ) == True ]
+
+        else:
+
+            # keep rows where column passed in does not contain filter_out_value_IN.
+            cleaned_data_OUT = data_frame_IN[ data_frame_IN[ column_name_IN ] != filter_value_IN ]
+
+        #-- END check for "NULL" --#
+
+        return cleaned_data_OUT
+    
+    #-- END function cleanData() --#
+
+    print( "function cleanData() defined at \" + str( datetime.datetime.now() ) )
+
+# Dummy-coding data
+
+- pandas.get_dummies(): [https://pandas.pydata.org/pandas-docs/stable/generated/pandas.get_dummies.html][52]
+
+# With scikit-learn
+
+- train-test split: [http://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html][53]
+
+# Cheat Sheet
+
+- [https://github.com/pandas-dev/pandas/blob/master/doc/cheatsheet/Pandas_Cheat_Sheet.pdf][54]
+    
+[26]: https://pythonspeed.com/memory/
+[27]: https://dask.pydata.org/en/latest/
+[28]: http://pythondata.com/dask-large-csv-python/
+[29]: http://pandas.pydata.org/pandas-docs/stable/indexing.html
+[30]: https://github.com/CSSIP-AIR/Big-Data-Workbooks/blob/master/07.%20Machine%20Learning/Machine%20Learning.ipynb
+[31]: http://stackoverflow.com/questions/11869910/pandas-filter-rows-of-dataframe-with-operator-chaining#11872393
+[32]: http://pandas.pydata.org/pandas-docs/stable/generated/pandas.DataFrame.html
+[33]: http://pandas.pydata.org/pandas-docs/stable/generated/pandas.DataFrame.append.html
+[34]: https://pandas.pydata.org/pandas-docs/stable/generated/pandas.concat.html
+[35]: http://pandas.pydata.org/pandas-docs/stable/merging.html
+[36]: http://stackoverflow.com/questions/13411544/delete-column-from-pandas-dataframe#13485766
+[37]: http://pandas.pydata.org/pandas-docs/stable/generated/pandas.DataFrame.rename.html
+[38]: http://stackoverflow.com/questions/11346283/renaming-columns-in-pandas#11354850
+[39]: http://pandas.pydata.org/pandas-docs/stable/indexing.html#selection-by-label
+[40]: http://pandas.pydata.org/pandas-docs/stable/generated/pandas.DataFrame.to_csv.html
+[41]: http://stackoverflow.com/questions/20970279/how-to-do-a-left-right-and-mid-of-a-string-in-a-pandas-dataframe#20970328
+[42]: http://wesmckinney.com/blog/pandas-and-apache-arrow/
+[43]: http://wesmckinney.com/blog/apache-arrow-pandas-internals/
+[44]: https://www.dataquest.io/blog/pandas-big-data/
+[45]: http://wesmckinney.com/blog/arrow-columnar-abadi/
+[46]: https://www.dataquest.io/m/163/optimizing-dataframe-memory-footprint
+[47]: https://www.dataquest.io/blog/regular-expressions-data-scientists/
+[48]: https://stackoverflow.com/questions/31886939/reduce-memory-usage-pandas#31888262
+[49]: http://www.hilpisch.com/YH_In_Memory_Analytics_with_pandas.html#/
+[50]: https://michaelinkles.wordpress.com/2016/04/17/reducing-memory-usage-in-pandas/
+[51]: https://plot.ly/python/big-data-analytics-with-pandas-and-sqlite/
+[52]: https://pandas.pydata.org/pandas-docs/stable/generated/pandas.get_dummies.html
+[53]: http://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html
+[54]: https://github.com/pandas-dev/pandas/blob/master/doc/cheatsheet/Pandas_Cheat_Sheet.pdf
