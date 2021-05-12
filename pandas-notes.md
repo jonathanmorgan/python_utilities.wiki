@@ -1,42 +1,42 @@
-# pandas notes
+**pandas notes**
 
 # Table of Contents
 
-- [DataFrames and Series](#dataframesandseries)
+- [DataFrames and Series](#dataframes-and-series)
 
-    - [Basics](#Basics)
+    - [Basics](#basics)
 
-        - [Column names]()
+        - [Column names](#column-names)
 
-    - [DataFrame subsetting]()
-    - [DataFrame filtering]()
-    - [Combine DataFrames]()
-    - [Add an empty column]()
-    - [Drop a column in a DataFrame]()
-    - [Rename a column in a DataFrame]()
-    - [Selecting Rows that contain NaN or None (in Object]()
-    - [Using iloc]()
-    - [Using loc]()
-    - [Replace]()
+    - [DataFrame subsetting](#dataframe-subsetting)
+    - [DataFrame filtering](#dataframe-filtering)
+    - [Combine DataFrames](#combine-dataframes)
+    - [Add an empty column](#add-an-empty-column)
+    - [Drop a column in a DataFrame](#drop-a-column-in-a-dataframe)
+    - [Rename a column in a DataFrame](#rename-a-column-in-a-dataframe)
+    - [Selecting Rows that contain NaN or None (in Object dtype)](#selecting-rows-that-contain-nan-or-none-in-object-dtype)
+    - [Using iloc](#using-iloc)
+    - [Using loc](#using-loc)
+    - [Replace](#replace)
 
-        - [Replace with regex]()
-        - [Replace using loc]()
+        - [Replace with regex](#replace-with-regex)
+        - [Replace using loc](#replace-using-loc)
 
-    - [Import/export]()
+    - [Import/export](#importexport)
 
-        - [DataFrame.to_csv()]()
-        - [Options for outputting CSV to table]()
+        - [DataFrame.to_csv()](#dataframeto_csv)
+        - [Options for outputting CSV to table](#options-for-outputting-csv-to-table)
 
-- [Parsing strings]()
-- [Performance](#Performance)
+- [Parsing strings](#parsing-strings)
+- [Performance](#performance)
     
     - [dask](#dask)
-    - [pandas and large data sets]()
+    - [pandas and large data sets](#pandas-and-large-data-sets)
 
-- [function cleanData()]()
-- [Dummy-coding data]()
-- [With scikit-learn]()
-- [Cheat Sheet]()
+- [function cleanData()](#function-cleandata)
+- [Dummy-coding data](#dummy-coding-data)
+- [With scikit-learn](#with-scikit-learn)
+- [Cheat Sheet](#cheat-sheet)
 
 # DataFrames and Series
 
@@ -133,7 +133,7 @@ To add an empty column, inside square brackets, reference a column name that doe
     df[ "<column_name>" ] = np.nan
     # ... etc.
 
-## Drop a column in a DataFrame**
+## Drop a column in a DataFrame
 
 - The best way to do this in pandas is to use drop:
 
