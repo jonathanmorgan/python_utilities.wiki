@@ -7,6 +7,7 @@
     - [Basics](#basics)
 
         - [Column names](#column-names)
+        - [Data frame size](#data-frame-size)
 
     - [DataFrame subsetting](#dataframe-subsetting)
     - [DataFrame filtering](#dataframe-filtering)
@@ -54,6 +55,23 @@
 - Get list of column names
 
         my_list = df.columns.values.tolist()
+
+### Data frame size
+
+- use `data_frame.count()`
+
+    - count on data frame returns a Series with a count for each column, where the index for each value is the column name. The count is of non-NA rows within the column, so you can get different counts per column, and it is probably a good idea to not use this as a proxy for number of rows in a DataFrame unless you know the character of a particular column and it is a good proxy. Example:
+
+            # get count() Series.
+            total_count = test_df.count()
+
+            # get count for column "hooha"
+            total_count = total_count[ "hooha" ]
+
+            # and convert it to an int.
+            total_count = int( total_count )
+
+- use `len( data_frame )` - gives the number of rows in the data frame.
 
 ## DataFrame subsetting
 
