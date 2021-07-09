@@ -8,6 +8,7 @@
 
         - [Column names](#column-names)
         - [Data frame size](#data-frame-size)
+        - [Descriptive statistics](#descriptive-statistics)
 
     - [DataFrame subsetting](#dataframe-subsetting)
     - [DataFrame filtering](#dataframe-filtering)
@@ -16,6 +17,7 @@
     - [Drop a column in a DataFrame](#drop-a-column-in-a-dataframe)
     - [Rename a column in a DataFrame](#rename-a-column-in-a-dataframe)
     - [Selecting Rows that contain NaN or None (in Object dtype)](#selecting-rows-that-contain-nan-or-none-in-object-dtype)
+    - [Random sample from DataFrame](#random_sample_from_dataframe)
     - [Using iloc](#using-iloc)
     - [Using loc](#using-loc)
     - [Replace](#replace)
@@ -71,7 +73,14 @@
             # and convert it to an int.
             total_count = int( total_count )
 
+        - [https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.count.html][56]
+
 - use `len( data_frame )` - gives the number of rows in the data frame.
+
+### Descriptive statistics
+
+- how to pull individual items out of "`describe()`" output: [https://stackoverflow.com/questions/54393571/pandas-df-describe-how-do-i-extract-values-into-dataframe][59]
+- describe() function doc: [https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.describe.html][60]
 
 ## DataFrame subsetting
 
@@ -141,6 +150,12 @@
 
     - [https://pandas.pydata.org/pandas-docs/stable/generated/pandas.concat.html][34]
 
+- once you are done combining, you can reset indices to the order of rows in the DataFrame using `reset_index( inplace = True )`. By default, this will move the existing index into a column named "`level_0`", then create new index from 0 to row count - 1, with no holes or inconsistencies. Example:
+
+        volume_df.reset_index( inplace = True )
+
+    - [https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.reset_index.html][55]
+
 - more ways to merge and combine: [http://pandas.pydata.org/pandas-docs/stable/merging.html][35]
 
 ## Add an empty column
@@ -185,6 +200,21 @@ To add an empty column, inside square brackets, reference a column name that doe
     # convert any None to "-1".
     compare_values_1.fillna( "-1" )
     compare_values_1[ compare_values_1.isnull() ] = "-1"
+
+## Random sample from DataFrame
+
+Basic random sample from DataFrame can use "`.sample( n = <sample_size> )`":
+
+    current_bin_sample_df = current_bin_df.sample( n = sample_this_many )
+
+Can also sample a percentage of the total size of the data frame using "frac" parameter (50% sample):
+
+    current_bin_sample_df = current_bin_df.sample( frac = 0.5 )
+
+More info:
+
+- [https://www.geeksforgeeks.org/how-to-randomly-select-rows-from-pandas-dataframe/][57]
+- [https://stackoverflow.com/questions/15923826/random-row-selection-in-pandas-dataframe][58]
 
 ## Using iloc
 
@@ -477,3 +507,9 @@ Create INSERTS:
 [52]: https://pandas.pydata.org/pandas-docs/stable/generated/pandas.get_dummies.html
 [53]: http://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html
 [54]: https://github.com/pandas-dev/pandas/blob/master/doc/cheatsheet/Pandas_Cheat_Sheet.pdf
+[55]: https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.reset_index.html?highlight=reset_index#pandas.DataFrame.reset_index
+[56]: https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.count.html
+[57]: https://www.geeksforgeeks.org/how-to-randomly-select-rows-from-pandas-dataframe/
+[58]: https://stackoverflow.com/questions/15923826/random-row-selection-in-pandas-dataframe
+[59]: https://stackoverflow.com/questions/54393571/pandas-df-describe-how-do-i-extract-values-into-dataframe
+[60]: https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.describe.html
