@@ -482,6 +482,81 @@ Create INSERTS:
 # Examples
 
     # CONSTANTS-ish
+    INFO_COUNT = "count"
+    INFO_MIN = "min"
+    INFO_MAX = "max"
+    INFO_MEAN = "mean"
+    INFO_MEDIAN = "median"
+    INFO_STD = "std"
+    INFO_DESCRIBE = "describe"
+
+    def get_variable_info( df_IN, var_name_IN, debug_flag_IN = False ):
+        
+        # return reference
+        info_OUT = None
+
+        # declare variables
+        me = "get_variable_info"
+        debug_flag = None
+        df_info_dict = None
+        my_series = None
+        my_count = None
+        my_min = None
+        my_max = None
+        my_mean = None
+        my_median = None
+        my_std = None
+        my_describe = None
+        
+        # init
+        debug_flag = debug_flag_IN
+
+        # get column as Series
+        my_series = df_IN[ var_name_IN ]
+
+        # retrieve information
+        my_count = my_series.count()
+        my_min = my_series.min()
+        my_max = my_series.max()
+        my_mean = my_series.mean()
+        my_median = my_series.median()
+        my_std = my_series.std()
+        my_describe = my_series.describe()
+
+        # create dictionary
+        df_info_dict = {}
+        df_info_dict[ INFO_COUNT ] = my_count
+        df_info_dict[ INFO_MIN ] = my_min
+        df_info_dict[ INFO_MAX ] = my_max
+        df_info_dict[ INFO_MEAN ] = my_mean
+        df_info_dict[ INFO_MEDIAN ] = my_median
+        df_info_dict[ INFO_STD ] = my_std
+        df_info_dict[ INFO_DESCRIBE ] = my_describe
+
+        if ( debug_flag == True ):
+        
+            # render output
+            status_string = "- count: {my_count}\n- min: {my_min}\n- max: {my_max}\n- mean: {my_mean}\n- median: {my_median}\n- std: {my_std}".format(
+                my_count = df_info_dict.get( INFO_COUNT ),
+                my_min = df_info_dict.get( INFO_MIN ),
+                my_max = df_info_dict.get( INFO_MAX ),
+                my_mean = df_info_dict.get( INFO_MEAN ),
+                my_median = df_info_dict.get( INFO_MEDIAN ),
+                my_std = df_info_dict.get( INFO_STD )
+            )
+
+            print( status_string )
+            
+        #-- END debug --#
+        
+        info_OUT = df_info_dict
+        return info_OUT
+        
+    #-- END function get_variable_info() --#
+
+    print( "function get_variable_info() defined at {}".format( datetime.datetime.now() ) )
+
+    # CONSTANTS-ish
     ROUND_UP = "up"
     ROUND_DOWN = "down"
 
