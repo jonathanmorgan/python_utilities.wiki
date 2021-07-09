@@ -40,6 +40,7 @@
 - [Dummy-coding data](#dummy-coding-data)
 - [With scikit-learn](#with-scikit-learn)
 - [Cheat Sheet](#cheat-sheet)
+- [Examples](#examples)
 
 # DataFrames and Series
 
@@ -477,6 +478,187 @@ Create INSERTS:
 # Cheat Sheet
 
 - [https://github.com/pandas-dev/pandas/blob/master/doc/cheatsheet/Pandas_Cheat_Sheet.pdf][54]
+
+# Examples
+
+    # CONSTANTS-ish
+    ROUND_UP = "up"
+    ROUND_DOWN = "down"
+
+    # loop, grabbing subsequent data frame subsets of size bin_size
+    #     each time through, until last bin, then grab from offset
+    #     to the end.
+
+    def process_bins( df_IN, bin_count_IN, sample_size_IN, do_round_IN = ROUND_UP, debug_flag_IN = False ):
+
+        # return reference
+        sample_df_OUT = None
+        
+        # declare variables
+        me = "process_bins"
+        debug_flag = None
+        status_message = None
+        
+        # declare variables - bin size
+        df_row_count = None
+        bin_count = None
+        bin_size_exact = None
+        bin_size = None
+        do_round = None
+        
+        # declare variables - sample per bin
+        sample_size = None
+        sample_per_bin_exact = None
+        sample_per_bin = None
+        
+        # declare variables - process bins
+        bin_index = None
+        bin_number = None
+        df_offset = None
+        df_start_index = None
+        df_end_index = None
+        current_bin_df = None
+        current_bin_info = None
+        sample_count = None
+        sample_this_many = None
+        current_bin_sample_df = None
+
+        # init
+        debug_flag = debug_flag_IN
+        df_row_count = len( df_IN )
+        bin_count = bin_count_IN
+        sample_size = sample_size_IN
+        do_round = do_round_IN
+        sample_count = 0
+
+        #==========================================================================#
+        # bin size
+        #==========================================================================#
+
+        # divide the row count by bin_count to get bin size
+        bin_size_exact = df_row_count / bin_count
+
+        # round up or round down?
+        if ( do_round == ROUND_UP ):
+
+            # use math.ceil() to round up.
+            bin_size = math.ceil( bin_size_exact )
+
+        else:
+
+            # either ROUND_DOWN or none set.
+            bin_size = math.floor( bin_size_exact )
+
+        #-- END check to see how we round. --#
+
+        # finally, convert to integer.
+        bin_size = int( bin_size )
+
+        if ( debug_flag == True ):
+            status_message = "break {row_count} rows into {bin_count} bins: bin size = {bin_size} ( exact: {exact_size} )".format(
+                row_count = df_row_count,
+                bin_count = bin_count,
+                bin_size = bin_size,
+                exact_size = bin_size_exact
+            )
+            print( status_message )
+        #-- END DEBUG --#
+        
+        #==========================================================================#
+        # sample per bin
+        #==========================================================================#
+        
+        # divide sample size by bin count to get number we select per bin
+        sample_per_bin_exact = sample_size / bin_count
+        
+        # for decimals, round down, so we oversample from last bin (outliers).
+        sample_per_bin = math.floor( sample_per_bin_exact )
+
+        # finally, convert to integer.
+        sample_per_bin = int( sample_per_bin )
+
+        if ( debug_flag == True ):
+            status_message = "sample {per_bin} rows from each of {bin_count} bins ( exact: {exact_size} )".format(
+                per_bin = sample_per_bin,
+                bin_count = bin_count,
+                exact_size = sample_per_bin_exact
+            )
+            print( status_message )
+        #-- END DEBUG --#
+
+        #==========================================================================#
+        # process bins
+        #==========================================================================#
+
+        # loop over bins
+        sample_count = 0
+        for bin_index in range( 0, bin_count ):
+
+            # init - calculate offset
+            df_offset = bin_index * bin_size
+            df_start_index = df_offset
+            df_end_index = df_offset + bin_size
+
+            # are we at the end?
+            bin_number = bin_index + 1
+
+            if ( debug_flag == True ):
+                status_message = "\n\n----> BIN #{bin_number} - offset: {my_offset}; start: {start_index}; end: {end_index}; bin index: {my_index}".format(
+                    bin_number = bin_number,
+                    my_offset = df_offset,
+                    start_index = df_start_index,
+                    end_index = df_end_index,
+                    my_index = bin_index
+                )
+                print( status_message )
+            #-- END DEBUG --#
+
+            if ( bin_number == bin_count ):
+
+                # last bin - get from offset to the end.
+                current_bin_df = df_IN[ df_start_index : ]
+                
+                # sample as many as needed to get to total.
+                sample_this_many = sample_size - sample_count
+
+            else:
+
+                # not last bin - get next bin_size past offset.
+                current_bin_df = df_IN[ df_start_index : df_end_index ]
+                
+                # sample as many as needed from current bin...
+                sample_this_many = sample_per_bin
+                
+            #-- END check if last bin or not --#
+
+            # sample
+            current_bin_sample_df = current_bin_df.sample( n = sample_this_many )
+            print( "\n\nSample from bin #{}".format( bin_number ) )
+            print( current_bin_sample_df )
+            
+            # first bin?
+            if ( sample_df_OUT is None ):
+                
+                # first bin - just store the sample DataFrame
+                sample_df_OUT = current_bin_sample_df
+                
+            else:
+                
+                # append sample DataFrame to output DataFrame
+                sample_df_OUT = sample_df_OUT.append( current_bin_sample_df, ignore_index = True )
+                
+            #-- END check if first bin or not. --#
+            
+            # update total.
+            sample_count += sample_this_many
+            
+        #-- END loop over bins --#
+        
+        return sample_df_OUT
+        
+    #-- END function process_bins() --#
+
+    print( "function process_bins() defined at {}".format( datetime.datetime.now() ) )
     
 [26]: https://pythonspeed.com/memory/
 [27]: https://dask.pydata.org/en/latest/
