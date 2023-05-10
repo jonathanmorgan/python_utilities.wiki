@@ -149,7 +149,7 @@
 
         df_merged = pandas.concat( [ df1, df2 ], ignore_index = True )
 
-    - [https://pandas.pydata.org/pandas-docs/stable/generated/pandas.concat.html][34]
+    - [https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.concat.html][34]
 
 - once you are done combining, you can reset indices to the order of rows in the DataFrame using `reset_index( inplace = True )`. By default, this will move the existing index into a column named "`level_0`", then create new index from 0 to row count - 1, with no holes or inconsistencies. Example:
 
@@ -743,7 +743,7 @@ Create INSERTS:
 [31]: http://stackoverflow.com/questions/11869910/pandas-filter-rows-of-dataframe-with-operator-chaining#11872393
 [32]: http://pandas.pydata.org/pandas-docs/stable/generated/pandas.DataFrame.html
 [33]: http://pandas.pydata.org/pandas-docs/stable/generated/pandas.DataFrame.append.html
-[34]: https://pandas.pydata.org/pandas-docs/stable/generated/pandas.concat.html
+[34]: https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.concat.html
 [35]: http://pandas.pydata.org/pandas-docs/stable/merging.html
 [36]: http://stackoverflow.com/questions/13411544/delete-column-from-pandas-dataframe#13485766
 [37]: http://pandas.pydata.org/pandas-docs/stable/generated/pandas.DataFrame.rename.html
