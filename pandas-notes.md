@@ -8,8 +8,10 @@
 
         - [Column names](#column-names)
         - [Data frame size](#data-frame-size)
-        - [Descriptive statistics](#descriptive-statistics)
+        - [Descriptive statistics - describe()](#descriptive-statistics---describe)
 
+    - [square brackets](#square-brackets)
+    - [DataFrame column selection](#dataframe-column-selection)
     - [DataFrame subsetting](#dataframe-subsetting)
     - [DataFrame filtering](#dataframe-filtering)
     - [Combine DataFrames](#combine-dataframes)
@@ -78,10 +80,97 @@
 
 - use `len( data_frame )` - gives the number of rows in the data frame.
 
-### Descriptive statistics
+### Descriptive statistics - describe()
 
-- how to pull individual items out of "`describe()`" output: [https://stackoverflow.com/questions/54393571/pandas-df-describe-how-do-i-extract-values-into-dataframe][59]
+- how to pull individual items out of "`describe()`" output: [https://stackoverflow.com/questions/54393571/pandas-df-describe-how-do-i-extract-values-into-dataframe][59]. Options:
+
+    - if you `describe()` a data frame, you'll get back a data frame with column names as the column index, then the names of the descriptive statistics as the row indexes. For example:
+
+            In [12]: individual_period_info_df.describe()
+            Out[12]:
+                     image_count   ocr_count
+            count    76.000000     76.000000
+            mean   2034.710526  10124.578947
+            std     326.577354    376.020292
+            min    1404.000000   7401.000000
+            25%    1912.750000  10078.750000
+            50%    2022.500000  10206.500000
+            75%    2095.000000  10281.250000
+            max    4431.000000  10416.000000
+
+            # can describe one column and have it come back as DataFrame, also, if you use two square brackets when selecting column:
+            desc_output_df = individual_period_info_df[[ 'image_count' ]].describe()
+
+        More details: [square brackets](#square-brackets)
+
+        To get "`image_count`" mean:
+
+            desc_df = individual_period_info_df.describe()
+            image_count_column = desc_df[ "image_count" ]
+            image_count_column = desc_df.loc[ :, "image_count" ]
+            image_count_mean = image_count_column [ "mean" ]
+
+    - if you `describe()` a Series, you'll get back a series wit no column index, and the names of descriptive statistics as row indexes. For example:
+
+            In [13]: individual_period_info_df[ 'image_count' ].describe()
+            Out[13]:
+            count      76.000000
+            mean     2034.710526
+            std       326.577354
+            min      1404.000000
+            25%      1912.750000
+            50%      2022.500000
+            75%      2095.000000
+            max      4431.000000
+            Name: image_count, dtype: float64
+
+        To get "`image_count`" mean:
+
+            desc_series = individual_period_info_df[ 'image_count' ].describe()
+            image_count_mean = desc_series[ "mean" ]
+
 - describe() function doc: [https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.describe.html][60]
+
+## square brackets
+
+whenever you see square brackets to reference one or more column names, or after a "`loc`" or "`iloc`" call:
+
+- If you see one set of square brackets ( "`[]`" ), whatever you are doing will result in a Series, or a vector, not a one-column data frame. Example:
+
+        individual_period_info_df[ 'image_count' ]
+
+- If you see two sets of square brackets ("`[[]]`" ), whatever you are doing will result in a DataFrame.
+
+        desc_df[[ "image_count", "ocr_count" ]]
+        desc_df[[ "image_count" ]]               # one-column DataFrame, not a series.
+        
+        # to then get series for that one column
+        single_column_df = desc_df[[ "image_count" ]]
+        series = single_column_df[ "image_count" ]
+
+        # OR
+        series = desc_df[ "image_count" ]
+
+        # NOTE: you can't do this:
+        series = desc_df[ "image_count", "ocr_count" ]
+
+## DataFrame column selection
+
+To select a single column from a DataFrame (example: "`image_count`" column):
+
+    image_count_column = desc_df.image_count              # as Series
+    image_count_column = desc_df.loc[ :, "image_count" ]  # as Series
+    image_count_column = desc_df[ "image_count" ]         # as Series
+    image_count_df = desc_df[[ "image_count" ]]           # as DataFrame (2 square-brackets)
+
+    # then you can call functions on them:
+    image_count_mean = image_count_column.mean()     # returns numeric value.
+    mean_series = image_count_df.mean()              # returns Series of mean values, with row index telling which column each mean value belongs to.
+    image_count_mean = mean_series[ "image_count" ]  # get mean for column "image_count" from the mean Series.
+
+To select multiple columns from a DataFrame, stored as a DataFrame:
+
+- `desc_df[[ 'image_count', 'ocr_count' ]]  # must use 2 square brackets, to get data frame.
 
 ## DataFrame subsetting
 
