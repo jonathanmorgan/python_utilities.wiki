@@ -11,6 +11,7 @@
         - [Descriptive statistics - describe()](#descriptive-statistics---describe)
 
     - [square brackets](#square-brackets)
+    - [DataFrame creation](#dataframe-creation)
     - [DataFrame column selection](#dataframe-column-selection)
     - [DataFrame subsetting](#dataframe-subsetting)
     - [DataFrame filtering](#dataframe-filtering)
@@ -82,7 +83,12 @@
 
 ### Descriptive statistics - describe()
 
-- how to pull individual items out of "`describe()`" output: [https://stackoverflow.com/questions/54393571/pandas-df-describe-how-do-i-extract-values-into-dataframe][59]. Options:
+- how to pull individual items out of "`describe()`" output:
+
+    - [https://stackoverflow.com/questions/54393571/pandas-df-describe-how-do-i-extract-values-into-dataframe][59].
+    - [https://stackoverflow.com/questions/62292552/extracting-values-from-describe-in-python](https://stackoverflow.com/questions/62292552/extracting-values-from-describe-in-python)
+
+- Options:
 
     - if you `describe()` a data frame, you'll get back a data frame with column names as the column index, then the names of the descriptive statistics as the row indexes. For example:
 
@@ -129,7 +135,11 @@
             desc_series = individual_period_info_df[ 'image_count' ].describe()
             image_count_mean = desc_series[ "mean" ]
 
-- describe() function doc: [https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.describe.html][60]
+- documentation:
+
+    - describe() function doc: [https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.describe.html][60]
+    - statistics: [https://pandas.pydata.org/pandas-docs/stable/getting_started/intro_tutorials/06_calculate_statistics.html](https://pandas.pydata.org/pandas-docs/stable/getting_started/intro_tutorials/06_calculate_statistics.html)
+    - column mean!: [https://stackoverflow.com/questions/31037298/pandas-get-column-average-mean](https://stackoverflow.com/questions/31037298/pandas-get-column-average-mean)
 
 ## square brackets
 
@@ -154,6 +164,18 @@ whenever you see square brackets to reference one or more column names, or after
         # NOTE: you can't do this:
         series = desc_df[ "image_count", "ocr_count" ]
 
+## DataFrame creation
+
+### Create DataFrame from list of dictionaries
+
+To create a DataFrame from a list of dictionaries, pass list to DataFrame constructor:
+
+    individual_period_info_df = pandas.DataFrame( individual_period_info_list )
+
+A column will be created for every label across all the dictionaries. If a particular label is only in some dictionaries, it will be added to the DataFrame, dictionaries that don't contain it will have that column set to "NaN".
+
+- [https://stackoverflow.com/questions/20638006/convert-list-of-dictionaries-to-a-pandas-dataframe](https://stackoverflow.com/questions/20638006/convert-list-of-dictionaries-to-a-pandas-dataframe)
+
 ## DataFrame column selection
 
 To select a single column from a DataFrame (example: "`image_count`" column):
@@ -171,6 +193,8 @@ To select a single column from a DataFrame (example: "`image_count`" column):
 To select multiple columns from a DataFrame, stored as a DataFrame:
 
 - `desc_df[[ 'image_count', 'ocr_count' ]]  # must use 2 square brackets, to get data frame.
+
+working with column values: [https://stackoverflow.com/questions/47006617/finding-max-min-value-of-individual-columns](https://stackoverflow.com/questions/47006617/finding-max-min-value-of-individual-columns)
 
 ## DataFrame subsetting
 
